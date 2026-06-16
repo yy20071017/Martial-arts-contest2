@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>气运擂台</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    min-height:100vh;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,.35),
+        rgba(0,0,0,.35)
+    ),
+    url("bg.jpg");
+
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+
+    font-family:"Microsoft YaHei",sans-serif;
+
+    padding:30px;
+}
+
+/* 顶部 */
+
+.header{
+    text-align:center;
+    margin-bottom:40px;
+}
+
+.header h1{
+    font-size:72px;
+    color:#ffffff;
+
+    letter-spacing:12px;
+
+    text-shadow:
+    0 0 20px rgba(255,255,255,.8),
+    0 0 40px rgba(255,255,255,.4);
+}
+
+.header p{
+    margin-top:10px;
+
+    color:#d8b36a;
+
+    font-size:18px;
+
+    letter-spacing:6px;
+}
+
+/* 擂台 */
+
+.arena{
+    max-width:1400px;
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(480px,1fr));
+
+    gap:28px;
+}
+
+/* 卡片 */
+
+.player-card{
+
+    position:relative;
+
+    overflow:hidden;
+
+    background:
+    linear-gradient(
+        135deg,
+        rgba(255,255,255,.12),
+        rgba(180,220,210,.08)
+    );
+
+    backdrop-filter:blur(16px);
+
+    border:1px solid rgba(255,255,255,.2);
+
+    border-radius:18px;
+
+    padding:24px;
+
+    box-shadow:
+    0 8px 30px rgba(0,0,0,.25);
+}
+
+.player-card::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:
+    linear-gradient(
+        135deg,
+        rgba(255,255,255,.18),
+        transparent 30%
+    );
+
+    pointer-events:none;
+}
+
+
+.player-header{
+
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+
+    margin-bottom:18px;
+}
+
+.player-name{
+
+    font-size:42px;
+
+    color:#f7e5b4;
+
+    font-weight:bold;
+}
+
+.player-value{
+
+    color:#d8b36a;
+
+    font-size:30px;
+}
+
+/* 进度条 */
+
+.progress{
+
+    width:100%;
+    height:24px;
+
+    background:#000;
+
+    border:1px solid rgba(255,255,255,.15);
+
+    margin-bottom:22px;
+
+    overflow:hidden;
+}
+
+.progress-fill{
+
+    width:0%;
+
+    height:100%;
+
+    background:
+    linear-gradient(
+    90deg,
+    #39ff14,
+    #7dff68
+    );
+
+    box-shadow:
+    0 0 12px #39ff14,
+    0 0 25px #39ff14;
+
+    transition:.5s;
+}
+
+/* 操作区 */
+
+.actions{
+
+    display:flex;
+
+    gap:10px;
+
+    justify-content:flex-end;
+
+    flex-wrap:wrap;
+}
+
+.actions input{
+
+    width:120px;
+    height:38px;
+
+    background:#101010;
+
+    border:1px solid #bfa05a;
+
+    color:#fff;
+
+    text-align:center;
+
+    outline:none;
+}
+
+.actions button{
+
+    height:38px;
+
+    padding:0 16px;
+
+    background:#2b2b2b;
+
+    color:#f7e5b4;
+
+    border:1px solid #bfa05a;
+
+    cursor:pointer;
+
+    transition:.2s;
+}
+
+.actions button:hover{
+
+    background:#bfa05a;
+
+    color:#111;
+}
+
+/* 总控制台 */
+
+.control-panel{
+
+    max-width:1400px;
+
+    margin:40px auto 0;
+
+    background:
+    rgba(20,28,38,.75);
+
+    backdrop-filter:blur(12px);
+
+    border:1px solid rgba(212,175,55,.4);
+
+    border-radius:12px;
+
+    padding:20px;
+}
+
+.control-title{
+
+    color:#f7e5b4;
+
+    font-size:24px;
+
+    margin-bottom:15px;
+}
+
+.control-row{
+
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.control-row input{
+
+    width:120px;
+
+    height:40px;
+
+    text-align:center;
+}
+
+.control-row button{
+
+    padding:0 18px;
+
+    height:40px;
+
+    border:none;
+
+    cursor:pointer;
+
+    background:#2b2b2b;
+
+    color:#f7e5b4;
+
+    border:1px solid #bfa05a;
+}
+
+.control-row button:hover{
+
+    background:#bfa05a;
+
+    color:#111;
+}
+
+@media(max-width:768px){
+
+    .header h1{
+        font-size:48px;
+    }
+
+    .arena{
+        grid-template-columns:1fr;
+    }
+
+    .player-name{
+        font-size:30px;
+    }
+
+    .player-value{
+        font-size:22px;
+    }
+
+}
+
+.player-card.flowing{
+
+    box-shadow:
+    0 0 20px rgba(57,255,20,.15),
+    0 0 40px rgba(57,255,20,.12),
+    0 10px 30px rgba(0,0,0,.3);
+}
+
+.player-card.flowing::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:-50%;
+
+    background:
+    radial-gradient(
+        circle,
+        rgba(57,255,20,.18) 0%,
+        transparent 60%
+    );
+
+    animation:
+    auraFloat 6s linear infinite;
+
+    pointer-events:none;
+}
+
+@keyframes auraFloat{
+
+    0%{
+        transform:
+        rotate(0deg)
+        scale(1);
+    }
+
+    50%{
+        transform:
+        rotate(180deg)
+        scale(1.1);
+    }
+
+    100%{
+        transform:
+        rotate(360deg)
+        scale(1);
+    }
+
+}
+
+.player-card.lightning{
+
+    border:
+    1px solid rgba(255,255,255,.25);
+
+    box-shadow:
+
+    0 0 15px rgba(255,215,0,.15),
+
+    0 0 40px rgba(255,215,0,.12),
+
+    0 8px 32px rgba(0,0,0,.25);
+}
+
+.player-card.lightning::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    background:
+    linear-gradient(
+        120deg,
+        transparent 20%,
+        rgba(255,255,255,.25) 40%,
+        transparent 60%
+    );
+
+    animation:
+    divineLight 2s infinite;
+
+    pointer-events:none;
+}
+
+@keyframes divineLight{
+
+    from{
+        transform:
+        translateX(-150%);
+    }
+
+    to{
+        transform:
+        translateX(150%);
+    }
+
+}
+
+.player-card.lightning .player-name{
+
+    color:#ffd700;
+
+    text-shadow:
+
+    0 0 10px #ffd700,
+
+    0 0 20px #ffd700;
+}
+
+.player-card.lightning .progress-fill{
+
+    background:
+    linear-gradient(
+        90deg,
+        #ffd700,
+        #fff2a8,
+        #ffd700
+    );
+
+    box-shadow:
+
+    0 0 20px #ffd700,
+
+    0 0 40px #ffd700;
+}
+
+.player-name{
+
+    color:#f4e6b0;
+
+    text-shadow:
+    0 2px 8px rgba(0,0,0,.35);
+}
+
+.player-card:hover{
+
+    transform:
+    translateY(-4px);
+
+    box-shadow:
+    0 15px 40px rgba(0,0,0,.3);
+}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>气运擂台</h1>
+    <p>末法时代 · 宗门擂台赛</p>
+</div>
+
+<div class="arena" id="arena"></div>
+
+<div class="control-panel">
+
+    <div class="control-title">擂台控制台</div>
+
+    <div class="control-row">
+
+        <input
+            id="globalStep"
+            type="number"
+            value="100"
+            placeholder="增加值">
+
+        <button onclick="allAdd()">
+            全员增加
+        </button>
+
+        <button onclick="allReduce()">
+            全员减少
+        </button>
+
+        <button onclick="allFull()">
+            全员拉满
+        </button>
+
+        <button onclick="allClear()">
+            全员清空
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const MAX_QI = 12880;
+
+let players =
+JSON.parse(
+localStorage.getItem("qiLuckPlayers")
+) || [
+
+    {
+        name:"海苔",
+        value:0,
+        max:12880
+    },
+
+    {
+        name:"夏风",
+        value:0,
+        max:12880
+    },
+
+    {
+        name:"云归",
+        value:0,
+        max:12880
+    },
+
+    {
+        name:"宋",
+        value:0,
+        max:12880
+    },
+
+    {
+        name:"岁安",
+        value:0,
+        max:7888
+    },
+
+    {
+        name:"诺亚",
+        value:0,
+        max:7888
+    },
+
+    {
+        name:"钥匙",
+        value:0,
+        max:7888
+    }
+
+];
+
+const arena =
+document.getElementById("arena");
+
+function save(){
+
+    localStorage.setItem(
+        "qiLuckPlayers",
+        JSON.stringify(players)
+    );
+}
+
+function render(){
+
+    arena.innerHTML = "";
+
+    players.forEach((player,index)=>{
+
+        const percent =
+        player.value / player.max * 100;
+
+        let cardClass = "";
+
+if(percent >= 100){
+    cardClass = "lightning";
+}
+else if(percent >= 50){
+    cardClass = "flowing";
+}
+
+        arena.innerHTML += `
+
+        <div class="player-card ${cardClass}">
+
+            <div class="player-header">
+
+                <div class="player-name">
+                    ${player.name}
+                </div>
+
+                <div class="player-value">
+                    ${player.value} / ${player.max}
+                </div>
+
+            </div>
+
+            <div class="progress">
+
+                <div
+                class="progress-fill"
+                style="width:${percent}%">
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <input
+                type="number"
+                id="input${index}"
+                placeholder="输入灵气">
+
+                <button
+                onclick="addQi(${index})">
+                增加灵气
+                </button>
+
+                <button
+                onclick="setQi(${index})">
+                设置为
+                </button>
+
+            </div>
+
+        </div>
+
+        `;
+    });
+}
+
+function addQi(index){
+
+    const value =
+    Number(
+    document.getElementById(
+    `input${index}`
+    ).value);
+
+    if(!value) return;
+
+    players[index].value += value;
+
+    if(players[index].value > players[index].max){
+    players[index].value = players[index].max;
+}
+
+    save();
+    render();
+}
+
+function setQi(index){
+
+    const value =
+    Number(
+    document.getElementById(
+    `input${index}`
+    ).value);
+
+    players[index].value = value;
+
+    if(players[index].value < 0){
+        players[index].value = 0;
+    }
+
+    if(players[index].value > players[index].max){
+    players[index].value = players[index].max;
+}
+    save();
+    render();
+}
+
+function allAdd(){
+
+    const step =
+    Number(
+    document.getElementById(
+    "globalStep"
+    ).value
+    );
+
+    players.forEach(p=>{
+
+        p.value += step;
+
+        if(p.value > p.max){
+    p.value = p.max;
+}
+
+    });
+
+    save();
+    render();
+}
+
+function allReduce(){
+
+    const step =
+    Number(
+    document.getElementById(
+    "globalStep"
+    ).value
+    );
+
+    players.forEach(p=>{
+
+        p.value -= step;
+
+        if(p.value > p.max){
+    p.value = p.max;
+}
+
+    });
+
+    save();
+    render();
+}
+
+function allFull(){
+
+    players.forEach(p=>{
+
+        p.value = p.max;
+
+    });
+
+    save();
+    render();
+}
+
+function allClear(){
+
+    players.forEach(p=>{
+
+        p.value = 0;
+
+    });
+
+    save();
+    render();
+}
+
+render();
+
+</script>
+
+</body>
+</html>
